@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import pe.farmaguard.yberia.modelo.MedicamentoYberia
+import pe.farmaguard.yberia.servicio.BotiquinYberiaService
 import pe.farmaguard.yberia.servicio.CompatibilidadYberiaService
 import pe.farmaguard.yberia.servicio.MedicamentoYberiaService
 import pe.farmaguard.yberia.util.TextoYberia
@@ -35,20 +36,14 @@ import pe.farmaguard.yberia.util.TextoYberia
 fun CatalogoPantallaYberia(
     medicamentoYberiaService: MedicamentoYberiaService,
     compatibilidadYberiaService: CompatibilidadYberiaService,
+    botiquinYberiaService: BotiquinYberiaService,
     amplio: Boolean
 ) {
     val catalogo = remember { medicamentoYberiaService.listarTodos() }
     var filtro by rememberSaveable { mutableStateOf("") }
     var seleccionadoId by rememberSaveable { mutableStateOf<Long?>(if (amplio) catalogo.firstOrNull()?.id else null) }
     val consulta = TextoYberia.normalizar(filtro)
-    val filtrados = remember(consulta) {
-        catalogo.filter {
-            consulta.isEmpty() ||
-                it.nombreNormalizado.contains(consulta) ||
-                it.principioNormalizado.contains(consulta) ||
-                it.categoriaNormalizada.contains(consulta)
-        }
-    }
+    val filtrados = remember(consulta) { medicamentoYberiaService.filtrar(consulta, incluirCategoria = true) }
     val seleccionado = catalogo.firstOrNull { it.id == seleccionadoId }
 
     val lista: @Composable (Modifier) -> Unit = { modificador ->
@@ -83,7 +78,7 @@ fun CatalogoPantallaYberia(
         Row(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             lista(Modifier.widthIn(max = 360.dp).fillMaxHeight())
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                seleccionado?.let { DetalleCatalogoYberia(it, compatibilidadYberiaService, PaddingValues(0.dp)) }
+                seleccionado?.let { DetalleCatalogoYberia(it, compatibilidadYberiaService, botiquinYberiaService, PaddingValues(0.dp)) }
             }
         }
     } else if (seleccionado == null) {
@@ -94,7 +89,7 @@ fun CatalogoPantallaYberia(
             Row(Modifier.padding(horizontal = 10.dp)) {
                 BotonEnlaceYberia("Volver al catálogo", { seleccionadoId = null }, icono = { IconosYberia.Atras(18.dp) })
             }
-            DetalleCatalogoYberia(seleccionado, compatibilidadYberiaService, PaddingValues(horizontal = 14.dp))
+            DetalleCatalogoYberia(seleccionado, compatibilidadYberiaService, botiquinYberiaService, PaddingValues(horizontal = 14.dp))
         }
     }
 }
@@ -103,13 +98,27 @@ fun CatalogoPantallaYberia(
 private fun DetalleCatalogoYberia(
     m: MedicamentoYberia,
     compatibilidadYberiaService: CompatibilidadYberiaService,
+    botiquinYberiaService: BotiquinYberiaService,
     relleno: PaddingValues
 ) {
     val desplazamiento = rememberScrollState()
     LaunchedEffect(m.id) { desplazamiento.scrollTo(0) }
     val interacciones = remember(m.id) { compatibilidadYberiaService.interaccionesConocidas(m) }
+    var enBotiquin by remember(m.id) { mutableStateOf(botiquinYberiaService.contiene(m)) }
     Column(Modifier.fillMaxSize().verticalScroll(desplazamiento).padding(relleno)) {
-        FichaMedicamentoYberia(m, grande = true)
+        FichaMedicamentoYberia(m, grande = true) {
+            if (enBotiquin) {
+                BotonSecundarioYberia("Quitar de mi botiquín", {
+                    botiquinYberiaService.quitar(m)
+                    enBotiquin = false
+                }, Modifier.fillMaxWidth())
+            } else {
+                BotonPrimarioYberia("Lo tomo: agregar a mi botiquín", {
+                    botiquinYberiaService.agregar(m)
+                    enBotiquin = true
+                }, Modifier.fillMaxWidth(), conMas = true)
+            }
+        }
         if (interacciones.isNotEmpty()) {
             SeccionYberia("Precauciones al combinarlo")
             interacciones.forEach {

@@ -1,5 +1,8 @@
 package pe.farmaguard.yberia.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +21,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -26,12 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import pe.farmaguard.yberia.modelo.MedicamentoYberia
 import pe.farmaguard.yberia.modelo.NivelRiesgoYberia
 import pe.farmaguard.yberia.modelo.RecordatorioYberia
+import pe.farmaguard.yberia.servicio.BotiquinYberiaService
 import pe.farmaguard.yberia.servicio.CompatibilidadYberiaService
 import pe.farmaguard.yberia.servicio.ItemCompraYberia
 import pe.farmaguard.yberia.servicio.MedicamentoYberiaService
@@ -60,15 +66,29 @@ fun AnalisisPantallaYberia(
     medicamentoYberiaService: MedicamentoYberiaService,
     compatibilidadYberiaService: CompatibilidadYberiaService,
     recordatorioYberiaService: RecordatorioYberiaService,
+    botiquinYberiaService: BotiquinYberiaService,
     amplio: Boolean,
     irARecordatorios: () -> Unit
 ) {
+    val contexto = LocalContext.current
     val catalogo = remember { medicamentoYberiaService.listarTodos() }
-    val resultado = remember(estado.items.toList(), estado.noReconocidos.toList()) {
+    var botiquin by remember { mutableStateOf(botiquinYberiaService.listar()) }
+    var compararBotiquin by remember { mutableStateOf(PreferenciasYberia.compararBotiquin(contexto)) }
+    DisposableEffect(botiquinYberiaService) {
+        val oyente: () -> Unit = { botiquin = botiquinYberiaService.listar() }
+        botiquinYberiaService.alCambiar(oyente)
+        onDispose { botiquinYberiaService.quitarOyente(oyente) }
+    }
+    val delBotiquin = if (compararBotiquin && estado.items.isNotEmpty()) {
+        botiquin.filter { m -> estado.items.none { it.medicamento == m } }
+    } else {
+        emptyList()
+    }
+    val resultado = remember(estado.items.toList(), estado.noReconocidos.toList(), delBotiquin) {
         if (estado.items.isEmpty() && estado.noReconocidos.isEmpty()) {
             null
         } else {
-            compatibilidadYberiaService.analizar(estado.items.toList(), estado.noReconocidos.toList())
+            compatibilidadYberiaService.analizar(estado.items.toList(), estado.noReconocidos.toList(), delBotiquin)
         }
     }
     var confirmarPeligro by remember { mutableStateOf(false) }
@@ -121,6 +141,7 @@ fun AnalisisPantallaYberia(
                     .append(
                         when {
                             r.semanal -> "1 vez por semana"
+                            r.conComidas -> "con cada comida (desayuno, almuerzo y cena)"
                             r.frecuenciaHoras == 24 -> "1 vez al día"
                             else -> "cada " + r.frecuenciaHoras + " h"
                         }
@@ -151,11 +172,21 @@ fun AnalisisPantallaYberia(
         TarjetaBuscadorYberia(estado, catalogo, ::agregar, ::agregarDesdeTexto, ::agregarLista)
         Spacer(Modifier.height(10.dp))
         TarjetaCompraYberia(estado, ::alPulsarRecordatorios)
+        Spacer(Modifier.height(10.dp))
+        TarjetaBotiquinYberia(
+            botiquin, catalogo, compararBotiquin,
+            alCambiarComparar = {
+                compararBotiquin = it
+                PreferenciasYberia.guardarCompararBotiquin(contexto, it)
+            },
+            alAgregar = { botiquinYberiaService.agregar(it) },
+            alQuitar = { botiquinYberiaService.quitar(it) }
+        )
     }
     val derecha: @Composable () -> Unit = {
         EncabezadoYberia("Resultado del análisis", "Se actualiza al instante al agregar o quitar productos.")
         Spacer(Modifier.height(4.dp))
-        if (resultado == null) BienvenidaYberia() else ResultadoYberia(resultado)
+        if (resultado == null) BienvenidaYberia() else ResultadoYberia(resultado, delBotiquin) { compartirPorWhatsApp(contexto, textoParaCompartir(resultado, delBotiquin)) }
     }
 
     if (amplio) {
@@ -461,7 +492,7 @@ private fun LeyendaYberia(nivel: NivelRiesgoYberia, titulo: String, descripcion:
 }
 
 @Composable
-private fun ResultadoYberia(resultado: ResultadoAnalisisYberia) {
+private fun ResultadoYberia(resultado: ResultadoAnalisisYberia, delBotiquin: List<MedicamentoYberia>, alCompartir: () -> Unit) {
     val paleta = LocalPaletaYberia.current
     val alertas = resultado.alertas.size
     val (titulo, detalle) = when (resultado.nivelGeneral) {
@@ -481,6 +512,15 @@ private fun ResultadoYberia(resultado: ResultadoAnalisisYberia) {
             EstilosYberia.pequeno,
             paleta.textoSecundario
         )
+        if (delBotiquin.isNotEmpty()) {
+            TextoYberia(
+                "Incluye tu botiquín: " + delBotiquin.joinToString(", ") { it.nombre },
+                EstilosYberia.pequeno,
+                paleta.textoSecundario
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        BotonSecundarioYberia("Compartir por WhatsApp", alCompartir, Modifier.fillMaxWidth())
     }
     if (alertas > 0) {
         SeccionYberia("Alertas encontradas")
@@ -498,4 +538,84 @@ private fun ResultadoYberia(resultado: ResultadoAnalisisYberia) {
     }
     Spacer(Modifier.height(10.dp))
     TextoYberia(EstilosYberia.AVISO_LEGAL, EstilosYberia.pequeno, paleta.textoSecundario, Modifier.padding(horizontal = 8.dp))
+}
+
+@Composable
+private fun TarjetaBotiquinYberia(
+    botiquin: List<MedicamentoYberia>,
+    catalogo: List<MedicamentoYberia>,
+    comparar: Boolean,
+    alCambiarComparar: (Boolean) -> Unit,
+    alAgregar: (MedicamentoYberia) -> Unit,
+    alQuitar: (MedicamentoYberia) -> Unit
+) {
+    val paleta = LocalPaletaYberia.current
+    var texto by remember { mutableStateOf("") }
+    TarjetaYberia {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            IconosYberia.Botiquin(26.dp)
+            Column(Modifier.weight(1f)) {
+                TextoYberia("Mi botiquín", EstilosYberia.h3)
+                TextoYberia("Lo que ya tomas. Se compara con lo que te ofrecen.", EstilosYberia.pequeno, paleta.textoSecundario)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextoYberia("Comparar mi compra con mi botiquín", EstilosYberia.normal, modifier = Modifier.weight(1f))
+            InterruptorYberia(comparar, alCambiarComparar)
+        }
+        Spacer(Modifier.height(10.dp))
+        if (botiquin.isEmpty()) {
+            TextoYberia(
+                "Aún no guardaste medicamentos. Agrega los que tomas a diario (por ejemplo, para la presión o la diabetes).",
+                EstilosYberia.normal,
+                paleta.textoSecundario
+            )
+        }
+        botiquin.forEach { m ->
+            FilaYberia(
+                icono = { IconosYberia.Avatar(m.nombre, 32.dp) },
+                titulo = m.nombre,
+                subtitulo = m.principioActivo
+            ) {
+                BotonIconoYberia({ alQuitar(m) }, "Quitar de mi botiquín") { IconosYberia.Eliminar(18.dp) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        CampoBusquedaYberia(
+            texto = texto,
+            alCambiar = { texto = it },
+            catalogo = catalogo,
+            ayuda = "Agregar al botiquín: Losartán, Metformina...",
+            alElegir = {
+                alAgregar(it)
+                texto = ""
+            }
+        )
+    }
+}
+
+private fun textoParaCompartir(resultado: ResultadoAnalisisYberia, delBotiquin: List<MedicamentoYberia>): String {
+    val texto = StringBuilder("FarmaGuard · Resultado del análisis\n\n")
+    texto.append("Productos: ").append(resultado.items.joinToString(", ") { it.medicamento.nombre }).append("\n")
+    if (delBotiquin.isNotEmpty()) {
+        texto.append("(incluye mi botiquín: ").append(delBotiquin.joinToString(", ") { it.nombre }).append(")\n")
+    }
+    texto.append("Resultado: ").append(resultado.nivelGeneral.etiqueta).append("\n")
+    resultado.alertas.forEach { texto.append("\n• ").append(it.titulo).append(": ").append(it.detalle).append("\n") }
+    if (resultado.alertas.isEmpty()) texto.append("\nNo se encontraron alertas.\n")
+    texto.append("\n").append(EstilosYberia.AVISO_LEGAL)
+    return texto.toString()
+}
+
+private fun compartirPorWhatsApp(contexto: Context, texto: String) {
+    val intencion = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, texto)
+    }
+    try {
+        contexto.startActivity(Intent(intencion).setPackage("com.whatsapp"))
+    } catch (e: ActivityNotFoundException) {
+        contexto.startActivity(Intent.createChooser(intencion, "Compartir resultado"))
+    }
 }

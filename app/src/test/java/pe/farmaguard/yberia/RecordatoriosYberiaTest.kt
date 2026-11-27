@@ -10,7 +10,9 @@ import pe.farmaguard.yberia.modelo.RecordatorioYberia
 import pe.farmaguard.yberia.servicio.ItemCompraYberia
 import pe.farmaguard.yberia.servicio.MedicamentoYberiaService
 import pe.farmaguard.yberia.servicio.RecordatorioYberiaService
+import pe.farmaguard.yberia.modelo.EstadoTomaYberia
 import java.time.LocalDate
+import java.time.LocalTime
 
 class RecordatoriosYberiaTest {
 
@@ -99,5 +101,67 @@ class RecordatoriosYberiaTest {
                 )
             )
         }
+    }
+
+    @Test
+    fun medicamentoConComidasTresVecesAlDiaVaConCadaComida() {
+        val media = LocalDate.of(2026, 10, 21).atTime(10, 15)
+        val plan = RecordatorioYberiaService.planConComidas(MomentoComidaYberia.DESPUES, 8, media)!!
+        assertEquals(listOf(LocalTime.of(8, 30), LocalTime.of(13, 30), LocalTime.of(20, 30)), plan.horas)
+        assertEquals(media.withHour(13).withMinute(30), plan.primera)
+        assertEquals("08:30,13:30,20:30", plan.horasFijas)
+        assertEquals(
+            listOf(LocalTime.of(7, 30), LocalTime.of(19, 30)),
+            RecordatorioYberiaService.planConComidas(MomentoComidaYberia.ANTES, 12, media)!!.horas
+        )
+        assertEquals(null, RecordatorioYberiaService.planConComidas(MomentoComidaYberia.INDIFERENTE, 8, media))
+        assertEquals(
+            listOf(LocalTime.of(8, 0), LocalTime.of(13, 0), LocalTime.of(20, 0)),
+            RecordatorioYberiaService.planConComidas(MomentoComidaYberia.INDIFERENTE, 8, media, siempre = true)!!.horas
+        )
+    }
+
+    @Test
+    fun recordatorioAutomaticoRespetaElMomentoDeComida() {
+        val ahora = LocalDate.now().atTime(10, 15)
+        val conComida = recordatoriosYberia.sugerir(medicamento("Ibuprofeno"), 8, 5, ahora)
+        assertEquals(MomentoComidaYberia.DESPUES, conComida.momentoComida)
+        assertEquals(listOf(LocalTime.of(8, 30), LocalTime.of(13, 30), LocalTime.of(20, 30)), recordatoriosYberia.horarios(conComida))
+        val enAyunas = recordatoriosYberia.sugerir(medicamento("Omeprazol"), 24, 14, ahora)
+        assertEquals("07:30", enAyunas.horaInicio)
+        assertEquals("08:30,13:30,20:30", recordatoriosYberia.guardar(conComida).horasFijas)
+    }
+
+    @Test
+    fun historialMarcaTomadasYOlvidadas() {
+        val hoy = LocalDate.now()
+        val r = recordatoriosYberia.guardar(
+            RecordatorioYberia(
+                medicamento = "Amoxicilina", frecuenciaHoras = 8, duracionDias = 7,
+                momentoComida = MomentoComidaYberia.INDIFERENTE, horaInicio = "06:00",
+                fechaInicio = hoy.toString(), notas = null
+            )
+        )
+        val ahora = hoy.atTime(15, 30)
+        recordatoriosYberia.registrarToma(r.id!!, hoy.atTime(6, 0), EstadoTomaYberia.TOMADA)
+        val historial = recordatoriosYberia.historial(ahora)
+        assertEquals(listOf(EstadoTomaYberia.OLVIDADA, EstadoTomaYberia.TOMADA), historial.map { it.estado })
+        assertEquals(hoy.atTime(14, 0), historial.first().programada)
+    }
+
+    @Test
+    fun avisaCuandoQuedanPocosDiasDeTratamiento() {
+        val hoy = LocalDate.now()
+        recordatoriosYberia.guardar(
+            RecordatorioYberia(
+                medicamento = "Amoxicilina", frecuenciaHoras = 8, duracionDias = 7,
+                momentoComida = MomentoComidaYberia.INDIFERENTE, horaInicio = "08:00",
+                fechaInicio = hoy.minusDays(5).toString(), notas = null
+            )
+        )
+        val porTerminar = recordatoriosYberia.porTerminar(hoy)
+        assertEquals(listOf("Amoxicilina"), porTerminar.map { it.medicamento })
+        assertEquals(2L, recordatoriosYberia.diasRestantes(porTerminar[0], hoy))
+        assertTrue(recordatoriosYberia.porTerminar(hoy.minusDays(3)).isEmpty())
     }
 }

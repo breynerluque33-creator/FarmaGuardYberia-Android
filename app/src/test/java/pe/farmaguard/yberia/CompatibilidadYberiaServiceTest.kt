@@ -12,6 +12,8 @@ import pe.farmaguard.yberia.servicio.ItemCompraYberia
 import pe.farmaguard.yberia.servicio.MedicamentoYberiaService
 import pe.farmaguard.yberia.servicio.RecordatorioYberiaService
 import pe.farmaguard.yberia.servicio.ResultadoAnalisisYberia
+import pe.farmaguard.yberia.servicio.BotiquinYberiaService
+import pe.farmaguard.yberia.util.SinonimosYberia
 import pe.farmaguard.yberia.util.TextoYberia
 import java.time.LocalDate
 import java.time.LocalTime
@@ -73,8 +75,8 @@ class CompatibilidadYberiaServiceTest {
     }
 
     @Test
-    fun catalogoAmpliadoTieneEntre150Y200Medicamentos() {
-        assertTrue(medicamentosYberia.listarTodos().size in 150..200)
+    fun catalogoAmpliadoTieneEntre150Y250Medicamentos() {
+        assertTrue(medicamentosYberia.listarTodos().size in 150..250)
     }
 
     @Test
@@ -171,5 +173,94 @@ class CompatibilidadYberiaServiceTest {
             listOf(LocalTime.of(8, 0), LocalTime.of(16, 0)),
             recordatoriosYberia.horariosDelDia(guardado, LocalDate.now())
         )
+    }
+
+    @Test
+    fun sinonimosLlevanAlMismoPrincipioActivo() {
+        listOf("Clorfenamina", "clorfeniramina", "Maleato de clorfenamina", "MALEATO DE CLORFENIRAMINA", "maleato de clorfeniramina 4 mg")
+            .forEach { assertEquals(it, "Clorfenamina", medicamentosYberia.buscar(it)?.nombre) }
+        assertEquals("Paracetamol", medicamentosYberia.buscar("Acetaminofén")?.nombre)
+        assertEquals("Metamizol", medicamentosYberia.buscar("dipirona")?.nombre)
+        assertTrue(TextoYberia.iguales("Clorfeniramina", "Clorfenamina"))
+        assertTrue(!TextoYberia.iguales("Paracetamol", "Clorfenamina"))
+        assertTrue(SinonimosYberia.otrosNombres("Clorfenamina").contains("Clorfeniramina"))
+    }
+
+    @Test
+    fun filtroDelCatalogoDaLaMismaFichaConCualquierNombre() {
+        assertEquals("Clorfenamina", medicamentosYberia.filtrar("clorfeniramina").first().nombre)
+        assertEquals("Clorfenamina", medicamentosYberia.filtrar("clorfeni").first().nombre)
+        assertEquals("Alprazolam", medicamentosYberia.filtrar("Xanax").first().nombre)
+        assertEquals("Dr. Flu", medicamentosYberia.filtrar("dr flu").first().nombre)
+        assertEquals("Ibuprofeno", medicamentosYberia.filtrar("ibuprofeno").first().nombre)
+    }
+
+    @Test
+    fun marcasPeruanasSeReconocen() {
+        assertEquals("Alprazolam", medicamentosYberia.buscar("Xanax")?.nombre)
+        assertEquals("Metamizol", medicamentosYberia.buscar("Repriman")?.nombre)
+        assertEquals("Cetirizina", medicamentosYberia.buscar("Findaler")?.nombre)
+        assertEquals("Abubron BR", medicamentosYberia.buscar("Abudron BR")?.nombre)
+        val drFlu = medicamentosYberia.buscar("dr flu")!!
+        assertTrue(drFlu.principios.containsAll(listOf("Paracetamol", "Clorfenamina", "Dextrometorfano", "Fenilefrina")))
+    }
+
+    @Test
+    fun marcaCompuestaSeComparaPorCadaComponente() {
+        assertTrue(titulos(analizar("Dr. Flu", "Panadol")).any { it.startsWith("Duplicidad") })
+        assertTrue(analizar("Dr. Flu", "Sertralina").alertas.any { it.titulo.startsWith("Interacción") })
+        assertTrue(titulos(analizar("Abubron BR", "Amoxicilina")).any { it.startsWith("Duplicidad") })
+        assertEquals(NivelRiesgoYberia.PELIGRO, analizar("Dolomax Plus", "Advil").nivelGeneral)
+        assertTrue(analizar("Gaseovet MS", "Ciprofloxacino").alertas.any { it.titulo.startsWith("Interacción") })
+    }
+
+    @Test
+    fun sinonimoEnUnaRecetaSeComparaComoElMismoComponente() {
+        val lista = medicamentosYberia.interpretarLista("Maleato de clorfeniramina\nPanadol Antigripal")
+        assertEquals(listOf("Clorfenamina", "Panadol Antigripal"), lista.encontrados.map { it.nombre })
+        val resultado = compatibilidadYberia.analizar(lista.encontrados.map { ItemCompraYberia.conDosisHabitual(it) }, emptyList())
+        assertTrue(titulos(resultado).any { it.startsWith("Duplicidad") })
+    }
+
+    @Test
+    fun productoCompuestoEnUnaRecetaNoSeParteEnDos() {
+        val lista = medicamentosYberia.interpretarLista("Amoxicilina 875 mg + Ácido clavulánico 125 mg\nLosartán + Hidroclorotiazida")
+        assertEquals(listOf("Amoxicilina + Ácido clavulánico", "Losartán + Hidroclorotiazida"), lista.encontrados.map { it.nombre })
+        assertTrue(lista.noReconocidos.isEmpty())
+        assertEquals(listOf("Paracetamol", "Loratadina"), medicamentosYberia.interpretarLista("Paracetamol + Loratadina").encontrados.map { it.nombre })
+    }
+
+    @Test
+    fun recetaGrandeAgrupaDuplicidadesEnUnaSolaAlerta() {
+        val resultado = analizar("Paracetamol", "Panadol", "Nastizol", "Dr. Flu")
+        assertEquals(2, titulos(resultado).count { it.startsWith("Duplicidad") })
+        assertEquals(resultado.alertas.size, resultado.alertas.distinct().size)
+    }
+
+    @Test
+    fun suplementosRepetidosSonPrecaucionYNoPeligro() {
+        val duplicidades = analizar("Vitamina C 1 g", "Redoxon").alertas.filter { it.titulo.startsWith("Duplicidad") }
+        assertTrue(duplicidades.isNotEmpty())
+        assertTrue(duplicidades.all { it.nivel == NivelRiesgoYberia.PRECAUCION })
+    }
+
+    @Test
+    fun tratamientoHabitualNoDaFalsosPositivosDeRedundancia() {
+        assertTrue(titulos(analizar("Calcio + Vitamina D", "Ácido fólico", "Omega 3")).none { it.startsWith("Posible venta redundante") })
+        assertTrue(titulos(analizar("Albendazol", "Nitazoxanida")).none { it.startsWith("Posible venta redundante") })
+    }
+
+    @Test
+    fun botiquinGuardaYQuitaMedicamentos() {
+        val botiquin = BotiquinYberiaService(repositorioYberia, medicamentosYberia)
+        val losartan = medicamentosYberia.buscar("Losartán")!!
+        botiquin.agregar(losartan)
+        botiquin.agregar(losartan)
+        assertEquals(listOf(losartan), botiquin.listar())
+        val resultado = compatibilidadYberia.analizar(analizar("Ibuprofeno").items, emptyList(), botiquin.listar())
+        assertTrue(resultado.alertas.any { it.titulo.startsWith("Interacción") })
+        assertTrue(resultado.alertas.none { it.titulo.startsWith("Requiere receta") })
+        botiquin.quitar(losartan)
+        assertTrue(botiquin.listar().isEmpty())
     }
 }

@@ -15,7 +15,9 @@ CREATE TABLE IF NOT EXISTS medicamentos (
     descripcion           TEXT    NOT NULL,
     consejos              TEXT
 );
+
 CREATE INDEX IF NOT EXISTS idx_medicamentos_principio ON medicamentos (principio_activo);
+
 CREATE TABLE IF NOT EXISTS interacciones (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     principio_a  TEXT NOT NULL,
@@ -24,6 +26,7 @@ CREATE TABLE IF NOT EXISTS interacciones (
     explicacion  TEXT NOT NULL,
     UNIQUE (principio_a, principio_b)
 );
+
 CREATE TABLE IF NOT EXISTS recordatorios (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     medicamento      TEXT    NOT NULL,
@@ -35,5 +38,21 @@ CREATE TABLE IF NOT EXISTS recordatorios (
     hora_inicio      TEXT    NOT NULL,
     fecha_inicio     TEXT    NOT NULL,
     notas            TEXT,
+    horas_fijas      TEXT,
     activo           INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS tomas (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    recordatorio_id INTEGER NOT NULL,
+    medicamento    TEXT    NOT NULL,
+    programada     TEXT    NOT NULL,
+    estado         TEXT    NOT NULL CHECK (estado IN ('TOMADA', 'OMITIDA')),
+    registrada     TEXT    NOT NULL,
+    UNIQUE (recordatorio_id, programada)
+);
+
+CREATE TABLE IF NOT EXISTS botiquin (
+    medicamento_id INTEGER PRIMARY KEY,
+    agregado       TEXT    NOT NULL
 );

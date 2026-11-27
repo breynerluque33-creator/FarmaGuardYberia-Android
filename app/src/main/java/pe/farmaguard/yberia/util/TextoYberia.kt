@@ -14,5 +14,5 @@ object TextoYberia {
         return sinTildes.lowercase(Locale.ROOT).trim().replace(espaciosYberia, " ")
     }
 
-    fun iguales(a: String?, b: String?): Boolean = normalizar(a) == normalizar(b)
+    fun iguales(a: String?, b: String?): Boolean = SinonimosYberia.canonico(a) == SinonimosYberia.canonico(b)
 }

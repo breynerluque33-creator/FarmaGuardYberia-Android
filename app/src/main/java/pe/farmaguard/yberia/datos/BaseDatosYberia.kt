@@ -10,6 +10,10 @@ import pe.farmaguard.yberia.modelo.MedicamentoYberia
 import pe.farmaguard.yberia.modelo.MomentoComidaYberia
 import pe.farmaguard.yberia.modelo.NivelRiesgoYberia
 import pe.farmaguard.yberia.modelo.RecordatorioYberia
+import pe.farmaguard.yberia.modelo.EstadoTomaYberia
+import pe.farmaguard.yberia.modelo.TomaRegistradaYberia
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 class BaseDatosYberia(private val contexto: Context) :
     SQLiteOpenHelper(contexto, "farmaguard.db", null, 1), RepositorioYberia {
@@ -52,6 +56,9 @@ class BaseDatosYberia(private val contexto: Context) :
                 "ALTER TABLE recordatorios ADD COLUMN intervalo_dias " +
                     "INTEGER NOT NULL DEFAULT 1 CHECK (intervalo_dias BETWEEN 1 AND 30)"
             )
+        }
+        if ("horas_fijas" !in columnas) {
+            db.execSQL("ALTER TABLE recordatorios ADD COLUMN horas_fijas TEXT")
         }
     }
 
@@ -102,6 +109,7 @@ class BaseDatosYberia(private val contexto: Context) :
             put("fecha_inicio", recordatorioYberia.fechaInicio)
             put("notas", recordatorioYberia.notas)
             put("activo", if (recordatorioYberia.activo) 1 else 0)
+            put("horas_fijas", recordatorioYberia.horasFijas)
         }
         val id = recordatorioYberia.id
         return if (id == null) {
@@ -114,6 +122,62 @@ class BaseDatosYberia(private val contexto: Context) :
 
     override fun eliminarRecordatorio(id: Long) {
         writableDatabase.delete("recordatorios", "id = ?", arrayOf(id.toString()))
+        writableDatabase.delete("tomas", "recordatorio_id = ?", arrayOf(id.toString()))
+    }
+
+    override fun guardarToma(tomaYberia: TomaRegistradaYberia) {
+        val valores = ContentValues().apply {
+            put("recordatorio_id", tomaYberia.recordatorioId)
+            put("medicamento", tomaYberia.medicamento)
+            put("programada", tomaYberia.programada.truncatedTo(ChronoUnit.MINUTES).toString())
+            put("estado", tomaYberia.estado.name)
+            put("registrada", LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString())
+        }
+        writableDatabase.insertWithOnConflict("tomas", null, valores, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    override fun tomasDesde(desde: LocalDateTime): List<TomaRegistradaYberia> =
+        readableDatabase.rawQuery(
+            "SELECT * FROM tomas WHERE programada >= ? ORDER BY programada",
+            arrayOf(desde.truncatedTo(ChronoUnit.MINUTES).toString())
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        TomaRegistradaYberia(
+                            recordatorioId = cursor.getLong(cursor.getColumnIndexOrThrow("recordatorio_id")),
+                            medicamento = cursor.texto("medicamento")!!,
+                            programada = LocalDateTime.parse(cursor.texto("programada")!!),
+                            estado = EstadoTomaYberia.desde(cursor.texto("estado"))
+                        )
+                    )
+                }
+            }
+        }
+
+    override fun botiquin(): List<Long> =
+        readableDatabase.rawQuery("SELECT medicamento_id FROM botiquin ORDER BY agregado", null).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getLong(0)) }
+        }
+
+    override fun agregarAlBotiquin(medicamentoId: Long) {
+        val valores = ContentValues().apply {
+            put("medicamento_id", medicamentoId)
+            put("agregado", LocalDateTime.now().toString())
+        }
+        writableDatabase.insertWithOnConflict("botiquin", null, valores, SQLiteDatabase.CONFLICT_IGNORE)
+    }
+
+    override fun quitarDelBotiquin(medicamentoId: Long) {
+        writableDatabase.delete("botiquin", "medicamento_id = ?", arrayOf(medicamentoId.toString()))
+    }
+
+    override fun borrarDatosPersonales() {
+        writableDatabase.apply {
+            delete("recordatorios", null, null)
+            delete("tomas", null, null)
+            delete("botiquin", null, null)
+        }
     }
 
     private fun leerMedicamento(cursor: Cursor) = MedicamentoYberia(
@@ -143,7 +207,8 @@ class BaseDatosYberia(private val contexto: Context) :
         fechaInicio = cursor.texto("fecha_inicio")!!,
         notas = cursor.texto("notas"),
         intervaloDias = cursor.getInt(cursor.getColumnIndexOrThrow("intervalo_dias")),
-        activo = cursor.getInt(cursor.getColumnIndexOrThrow("activo")) != 0
+        activo = cursor.getInt(cursor.getColumnIndexOrThrow("activo")) != 0,
+        horasFijas = cursor.texto("horas_fijas")
     )
 
     private fun Cursor.texto(columna: String): String? {

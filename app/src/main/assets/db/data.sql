@@ -1,4 +1,3 @@
-
 INSERT OR REPLACE INTO medicamentos
 (id, nombre, principio_activo, categoria, concentracion, dosis_mg, dosis_max_unidad_mg, dosis_max_diaria_mg,
  unidades_dia_habitual, dosis_sugerida, momento_comida, requiere_receta, descripcion, consejos)
@@ -59,7 +58,7 @@ VALUES
  'No la des a menores de 16 años. Evítala si tienes gastritis, úlcera, dengue o tomas anticoagulantes, porque aumenta el sangrado.'),
 
 (12, 'Alka-Seltzer', 'Ácido acetilsalicílico + Bicarbonato de sodio + Ácido cítrico', 'Malestar estomacal', 'Tableta efervescente (aspirina 324 mg)', 324, 1000, 4000, 4,
- '2 tabletas disueltas en agua cada 4 a 6 horas si es necesario. Máximo 8 al día.', 'INDIFERENTE', 0,
+ '2 tabletas disueltas en agua cada 4 a 6 horas si es necesario. Máximo 8 al día.', 'DESPUES', 0,
  'Antiácido efervescente que además contiene aspirina. Se usa para acidez con dolor de cabeza. Composición referencial, verifica el empaque.',
  'Contiene aspirina: no lo combines con Aspirina, ibuprofeno ni otros antiinflamatorios. Tiene mucho sodio, cuidado si tienes presión alta.'),
 
@@ -168,7 +167,6 @@ VALUES
  'Suplemento de vitamina C. No previene ni cura el resfrío de forma importante.',
  'Frutas como naranja, mandarina o camu camu ya aportan suficiente vitamina C. Dosis altas pueden dar diarrea o favorecer cálculos renales.');
 
-
 INSERT OR REPLACE INTO interacciones (id, principio_a, principio_b, nivel_riesgo, explicacion) VALUES
 (1, 'Ibuprofeno', 'Naproxeno', 'PELIGRO', 'Ambos son antiinflamatorios (AINE). Juntos no calman más el dolor, pero sí aumentan mucho el riesgo de gastritis, úlcera, sangrado digestivo y daño a los riñones. Elige solo uno.'),
 (2, 'Ibuprofeno', 'Diclofenaco', 'PELIGRO', 'Ambos son antiinflamatorios (AINE). Juntos no calman más el dolor, pero sí aumentan mucho el riesgo de gastritis, úlcera, sangrado digestivo y daño a los riñones. Elige solo uno.'),
@@ -222,7 +220,6 @@ INSERT OR REPLACE INTO interacciones (id, principio_a, principio_b, nivel_riesgo
 
 (45, 'Azitromicina', 'Ciprofloxacino', 'PRECAUCION', 'Son dos antibióticos distintos: rara vez se necesitan juntos y ambos pueden alterar el ritmo del corazón. Solo con receta que indique los dos.'),
 (46, 'Paracetamol', 'Metamizol', 'PRECAUCION', 'Ambos sirven para el dolor y la fiebre. Normalmente no se necesitan juntos: solo combínalos si el médico lo indicó.');
-
 
 INSERT OR REPLACE INTO medicamentos
 (id, nombre, principio_activo, categoria, concentracion, dosis_mg, dosis_max_unidad_mg, dosis_max_diaria_mg,
@@ -502,7 +499,7 @@ VALUES
  'Antibiótico (cefalosporina) para infecciones de piel, garganta y vías urinarias.',
  'Si eres alérgico a la penicilina avisa al médico. Cumple todo el tratamiento.'),
 (100, 'Cefuroxima', 'Cefuroxima', 'Antibiótico', '500 mg tableta', 500, 500, 1000, 2,
- 'Según receta, 1 tableta cada 12 horas.', 'DESPUES', 1,
+ 'Según receta, 1 tableta cada 12 horas.', 'DURANTE', 1,
  'Antibiótico para infecciones respiratorias, de oído y urinarias.',
  'Tómalo después de comer para absorberlo mejor.'),
 (101, 'Claritromicina', 'Claritromicina', 'Antibiótico', '500 mg tableta', 500, 500, 1000, 2,
@@ -539,7 +536,7 @@ VALUES
  'Tómala con comida. Puede oscurecer la orina, es normal.'),
 
 (109, 'Albendazol', 'Albendazol', 'Antiparasitario', '400 mg tableta', 400, 400, 800, 1,
- 'Habitualmente dosis única de 1 tableta.', 'DESPUES', 0,
+ 'Habitualmente dosis única de 1 tableta.', 'DURANTE', 0,
  'Antiparasitario para lombrices intestinales.',
  'No lo uses en el embarazo. Toda la familia suele necesitar tratamiento.'),
 (110, 'Mebendazol', 'Mebendazol', 'Antiparasitario', '100 mg tableta', 100, 100, 200, 2,
@@ -835,7 +832,6 @@ VALUES
  'Prednisona en dosis baja.',
  'No la combines con otra presentación de prednisona.');
 
-
 INSERT OR REPLACE INTO interacciones (id, principio_a, principio_b, nivel_riesgo, explicacion) VALUES
 (47, 'Grupo: Antiinflamatorio (AINE)', 'Grupo: Antiinflamatorio (AINE)', 'PELIGRO', 'Ambos son antiinflamatorios (AINE). Juntos no calman más el dolor, pero sí aumentan mucho el riesgo de gastritis, úlcera, sangrado digestivo y daño a los riñones. Elige solo uno.'),
 (48, 'Warfarina', 'Grupo: Antiinflamatorio (AINE)', 'PELIGRO', 'Los antiinflamatorios con warfarina aumentan el riesgo de sangrado grave, sobre todo en el estómago. Consulta a tu médico antes de tomarlos.'),
@@ -967,7 +963,6 @@ INSERT OR REPLACE INTO interacciones (id, principio_a, principio_b, nivel_riesgo
 (165, 'Tramadol', 'Pregabalina', 'PRECAUCION', 'Juntos aumentan el sueño y pueden deprimir la respiración.'),
 (166, 'Tramadol', 'Gabapentina', 'PRECAUCION', 'Juntos aumentan el sueño y pueden deprimir la respiración.');
 
-
 INSERT OR REPLACE INTO medicamentos
 (id, nombre, principio_activo, categoria, concentracion, dosis_mg, dosis_max_unidad_mg, dosis_max_diaria_mg,
  unidades_dia_habitual, dosis_sugerida, momento_comida, requiere_receta, descripcion, consejos)
@@ -989,7 +984,6 @@ VALUES
  'Inmunosupresor para artritis reumatoide, psoriasis y algunas enfermedades autoinmunes.',
  'Tomarlo a diario por error puede ser mortal. Evita antiinflamatorios, aspirina y cotrimoxazol: aumentan su toxicidad. El médico suele indicar ácido fólico y análisis de sangre periódicos. No en el embarazo.');
 
-
 INSERT OR REPLACE INTO interacciones (id, principio_a, principio_b, nivel_riesgo, explicacion) VALUES
 (167, 'Grupo: Corticoide', 'Grupo: Corticoide', 'PELIGRO', 'Son dos corticoides: juntos suman efectos adversos (azúcar alta, presión alta, defensas bajas, úlcera). Basta con uno, es una venta redundante.'),
 (168, 'Betametasona', 'Ketorolaco', 'PELIGRO', 'Corticoide más ketorolaco tiene un riesgo muy alto de úlcera y sangrado digestivo. Esta combinación no debería venderse sin receta.'),
@@ -1000,3 +994,116 @@ INSERT OR REPLACE INTO interacciones (id, principio_a, principio_b, nivel_riesgo
 (173, 'Metotrexato', 'Sulfametoxazol', 'PELIGRO', 'El cotrimoxazol con metotrexato puede causar una caída grave de las defensas y de las células de la sangre. Combinación peligrosa.'),
 (174, 'Metotrexato', 'Omeprazol', 'PRECAUCION', 'El omeprazol puede elevar los niveles de metotrexato, sobre todo en dosis altas. Avisa a tu médico.'),
 (175, 'Metotrexato', 'Grupo: Corticoide', 'PRECAUCION', 'Se usan juntos en algunas enfermedades autoinmunes, pero suman el riesgo de infecciones. Solo con control médico.');
+
+INSERT OR REPLACE INTO medicamentos
+(id, nombre, principio_activo, categoria, concentracion, dosis_mg, dosis_max_unidad_mg, dosis_max_diaria_mg,
+ unidades_dia_habitual, dosis_sugerida, momento_comida, requiere_receta, descripcion, consejos)
+VALUES
+(185, 'Dr. Flu', 'Paracetamol + Fenilefrina + Clorfenamina + Dextrometorfano', 'Antigripal', 'Cápsula blanda', NULL, NULL, NULL, 3,
+ 'Según el empaque, habitualmente 1 cápsula cada 8 horas, máximo 5 días.', 'INDIFERENTE', 0,
+ 'Antigripal con cuatro componentes: paracetamol (dolor y fiebre), fenilefrina (descongestiona la nariz), clorfenamina (estornudos y moqueo) y dextrometorfano (tos seca). Alivia síntomas, no cura el resfrío. Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol y clorfenamina: no tomes paracetamol, Panadol ni otro antigripal aparte. Da sueño, no manejes. Evítalo si tienes presión alta o tomas antidepresivos. No lo uses si la tos tiene flema.'),
+(186, 'Vitapyrena Forte', 'Paracetamol + Fenilefrina', 'Antigripal', 'Sobre (paracetamol 500 mg / fenilefrina 10 mg)', 500, 1000, 4000, 3,
+ '1 sobre disuelto en agua caliente cada 8 horas, máximo 5 días.', 'INDIFERENTE', 0,
+ 'Antigripal en polvo para preparar una bebida caliente: paracetamol para el dolor y la fiebre y fenilefrina para la congestión nasal. Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol: no lo combines con Panadol ni con otro antigripal. Si tienes presión alta consulta antes de usarlo.'),
+(187, 'Panadol Extra', 'Paracetamol + Cafeína', 'Analgésico y antipirético', '500 / 65 mg tableta', 500, 1000, 4000, 3,
+ '1 a 2 tabletas cada 6 a 8 horas. Máximo 8 tabletas al día.', 'INDIFERENTE', 0,
+ 'Paracetamol con cafeína, que refuerza el efecto contra el dolor de cabeza. Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol: no tomes paracetamol ni Panadol aparte. Evita el café o bebidas energéticas mientras lo tomas y no lo tomes de noche si te quita el sueño.'),
+(188, 'Buscapina Compositum N', 'Paracetamol + Butilhioscina', 'Antiespasmódico', '500 / 10 mg tableta', 500, 1000, 4000, 3,
+ '1 a 2 tabletas cada 8 horas.', 'INDIFERENTE', 0,
+ 'Combina butilhioscina (calma los cólicos) y paracetamol (calma el dolor) para cólicos abdominales y menstruales. Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol y butilhioscina: no tomes Buscapina ni paracetamol aparte. Si el dolor abdominal es intenso o con fiebre acude al médico.'),
+(189, 'Augmentin', 'Amoxicilina + Ácido clavulánico', 'Antibiótico', '875 / 125 mg tableta', 875, 875, 1750, 2,
+ 'Según receta, 1 tableta cada 12 horas.', 'DURANTE', 1,
+ 'Marca comercial de amoxicilina con ácido clavulánico, para infecciones resistentes. Composición referencial, verifica el empaque.',
+ 'Ya contiene amoxicilina: no la tomes con otra amoxicilina. Tómala al inicio de las comidas. Puede dar diarrea.'),
+(190, 'Bactrim Forte', 'Sulfametoxazol + Trimetoprima', 'Antibiótico', '800 / 160 mg tableta', 800, 800, 1600, 2,
+ 'Según receta, 1 tableta cada 12 horas.', 'DESPUES', 1,
+ 'Marca comercial de cotrimoxazol (sulfametoxazol con trimetoprima) para infecciones urinarias y algunas diarreas bacterianas.',
+ 'Es lo mismo que el cotrimoxazol genérico. Toma bastante agua. Suspéndelo si aparecen ronchas o ampollas en la piel.'),
+(191, 'Glucovance', 'Metformina + Glibenclamida', 'Antidiabético', '500 / 5 mg tableta', 500, 1000, 2550, 2,
+ 'Según receta, con el desayuno y la cena.', 'DURANTE', 1,
+ 'Marca comercial que combina metformina y glibenclamida para la diabetes tipo 2. Composición referencial, verifica el empaque.',
+ 'Ya contiene ambos: no los tomes además por separado. No te saltes comidas, puede bajar demasiado el azúcar.'),
+(192, 'Hyzaar', 'Losartán + Hidroclorotiazida', 'Antihipertensivo', '50 / 12.5 mg tableta', 50, 100, 100, 1,
+ 'Según receta, 1 tableta en la mañana.', 'INDIFERENTE', 1,
+ 'Marca comercial que combina losartán y un diurético para la presión arterial. Composición referencial, verifica el empaque.',
+ 'Ya contiene losartán: no lo tomes junto con losartán solo.'),
+(193, 'Microgynon', 'Levonorgestrel + Etinilestradiol', 'Anticonceptivo', 'Tableta (ciclo de 21 o 28)', NULL, NULL, NULL, 1,
+ '1 tableta al día a la misma hora.', 'INDIFERENTE', 0,
+ 'Marca comercial de pastilla anticonceptiva combinada de uso diario. Composición referencial, verifica el empaque.',
+ 'Es equivalente a otros anticonceptivos con levonorgestrel y etinilestradiol: no tomes dos a la vez. Algunos medicamentos como la carbamazepina le quitan efecto.'),
+(194, 'Sal de Fruta Eno', 'Bicarbonato de sodio + Ácido cítrico', 'Malestar estomacal', 'Polvo efervescente (sobre)', NULL, NULL, NULL, 1,
+ '1 sobre disuelto en agua cuando haya acidez o llenura. No más de 3 al día.', 'DESPUES', 0,
+ 'Antiácido efervescente para la acidez y la indigestión. Composición referencial, verifica el empaque.',
+ 'Es lo mismo que la Sal de Andrews: basta con uno. Contiene mucho sodio, evítalo si tienes presión alta o problemas del corazón o riñón.');
+
+INSERT OR REPLACE INTO medicamentos
+(id, nombre, principio_activo, categoria, concentracion, dosis_mg, dosis_max_unidad_mg, dosis_max_diaria_mg,
+ unidades_dia_habitual, dosis_sugerida, momento_comida, requiere_receta, descripcion, consejos)
+VALUES
+(195, 'Abubron BR', 'Amoxicilina + Bromhexina', 'Antibiótico', 'Cápsula (amoxicilina 500 mg / bromhexina 8 mg)', 500, 1000, 3000, 3,
+ 'Según receta. Habitualmente 1 cápsula cada 8 horas.', 'INDIFERENTE', 1,
+ 'Antibiótico (amoxicilina) con un expectorante (bromhexina) para infecciones de los bronquios con flema. No sirve para gripes ni resfríos causados por virus. Composición referencial, verifica el empaque.',
+ 'Ya contiene amoxicilina y bromhexina: no tomes además amoxicilina ni bromhexina por separado. Cumple todo el tratamiento. Si eres alérgico a la penicilina no debes tomarlo.'),
+(196, 'Comtrex Antigripal Día', 'Paracetamol + Guaifenesina + Fenilefrina', 'Antigripal', 'Sobre (paracetamol 500 mg / guaifenesina 200 mg / fenilefrina 10 mg)', 500, 1000, 4000, 3,
+ 'Según el empaque, 1 sobre disuelto en agua cada 8 horas, máximo 5 días.', 'INDIFERENTE', 0,
+ 'Antigripal de día sin antialérgico: paracetamol (dolor y fiebre), guaifenesina (afloja la flema) y fenilefrina (descongestiona la nariz). Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol: no tomes paracetamol ni otro antigripal aparte. No lo uses si tienes presión alta o enfermedad del corazón. Para tos con flema, no para tos seca.'),
+(197, 'Pharamol Antigripal', 'Paracetamol + Fenilefrina + Clorfenamina', 'Antigripal', 'Tableta (paracetamol 500 mg / fenilefrina 5 mg / clorfenamina 2 mg)', 500, 1000, 4000, 3,
+ 'Según el empaque, 1 tableta cada 8 horas, máximo 5 días.', 'INDIFERENTE', 0,
+ 'Antigripal con paracetamol, un descongestionante (fenilefrina) y un antialérgico (clorfenamina). Alivia síntomas del resfrío, no lo cura. Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol y clorfenamina: no tomes Panadol ni otro antigripal aparte. Puede dar sueño. Si tienes presión alta consulta antes.'),
+(198, 'Antigripina Plus', 'Paracetamol + Fenilefrina + Clorfenamina', 'Antigripal', 'Tableta (paracetamol 500 mg / fenilefrina 5 mg / clorfenamina 2 mg)', 500, 1000, 4000, 3,
+ 'Según el empaque, 1 tableta cada 8 horas, máximo 5 días.', 'INDIFERENTE', 0,
+ 'Antigripal con paracetamol, fenilefrina (nariz tapada) y clorfenamina (estornudos y moqueo). Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol y clorfenamina: no lo combines con otro antigripal ni con paracetamol. Puede dar sueño. Si tienes presión alta consulta antes.'),
+(199, 'Tapsin Plus Caliente Noche', 'Paracetamol + Dextrometorfano + Clorfenamina', 'Antigripal', 'Sobre (paracetamol 650 mg)', 650, 1000, 4000, 1,
+ 'Según el empaque, 1 sobre disuelto en agua caliente en la noche.', 'INDIFERENTE', 0,
+ 'Antigripal de noche en bebida caliente: paracetamol (dolor y fiebre), dextrometorfano (tos seca) y clorfenamina (moqueo, ayuda a dormir). Composición referencial, verifica el empaque.',
+ 'Da sueño: no manejes. Ya contiene paracetamol: no tomes otro antigripal ni paracetamol aparte. No lo combines con antidepresivos ni lo uses si la tos tiene flema.'),
+(200, 'Gripamedic N', 'Paracetamol + Clorfenamina + Dextrometorfano + Fenilefrina', 'Antigripal', 'Tableta recubierta', NULL, NULL, NULL, 3,
+ 'Según el empaque, habitualmente 1 tableta cada 8 horas, máximo 5 días.', 'INDIFERENTE', 0,
+ 'Antigripal con cuatro componentes: paracetamol, clorfenamina, dextrometorfano y fenilefrina. Alivia síntomas del resfrío, no lo cura. Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol y clorfenamina: no tomes otro antigripal ni paracetamol aparte. Da sueño. Evítalo si tienes presión alta o tomas antidepresivos.'),
+(201, 'Gripaliv NF', 'Paracetamol + Clorfenamina + Dextrometorfano + Fenilefrina', 'Antigripal', 'Tableta recubierta', NULL, NULL, NULL, 3,
+ 'Según el empaque, habitualmente 1 tableta cada 8 horas, máximo 5 días.', 'INDIFERENTE', 0,
+ 'Antigripal con paracetamol, clorfenamina, dextrometorfano y fenilefrina. Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol y clorfenamina: no tomes otro antigripal ni paracetamol aparte. Da sueño. Evítalo si tienes presión alta o tomas antidepresivos.'),
+(202, 'Resfrigrip Antigripal', 'Paracetamol + Clorfenamina + Dextrometorfano + Fenilefrina', 'Antigripal', 'Tableta recubierta', NULL, NULL, NULL, 3,
+ 'Según el empaque, habitualmente 1 tableta cada 8 horas, máximo 5 días.', 'INDIFERENTE', 0,
+ 'Antigripal con paracetamol, clorfenamina, dextrometorfano y fenilefrina. Composición referencial, verifica el empaque.',
+ 'Ya contiene paracetamol y clorfenamina: no tomes otro antigripal ni paracetamol aparte. Da sueño. Evítalo si tienes presión alta o tomas antidepresivos.'),
+(203, 'Panadol Gripe Noche', 'Paracetamol + Clorfenamina + Fenilefrina', 'Antigripal', 'Tableta (paracetamol 500 mg)', 500, 1000, 4000, 1,
+ 'Según el empaque, en la noche.', 'INDIFERENTE', 0,
+ 'Antigripal de noche: paracetamol (dolor y fiebre), clorfenamina (moqueo, da sueño) y fenilefrina (nariz tapada). Composición referencial, verifica el empaque.',
+ 'Da sueño: no manejes. Ya contiene paracetamol: no tomes Panadol ni otro antigripal aparte. Si tienes presión alta consulta antes.'),
+(204, 'Midol Extra Fuerte', 'Ibuprofeno + Paracetamol', 'Antiinflamatorio (AINE)', 'Tableta recubierta 500 mg + 200 mg', NULL, NULL, NULL, 3,
+ 'Según el empaque, 1 tableta cada 8 horas.', 'DESPUES', 0,
+ 'Combina ibuprofeno (desinflama) y paracetamol (dolor y fiebre), usado para cólicos menstruales y dolores. Composición referencial, verifica el empaque.',
+ 'Ya contiene ibuprofeno y paracetamol: no los tomes además por separado ni con otro antiinflamatorio. Tómalo después de comer. Evítalo con gastritis, úlcera, dengue o anticoagulantes.'),
+(205, 'Dolomax Plus', 'Ibuprofeno + Paracetamol', 'Antiinflamatorio (AINE)', 'Tableta (ibuprofeno 200 mg / paracetamol 500 mg)', 200, 400, 1200, 3,
+ 'Según el empaque, 1 tableta cada 8 horas.', 'DESPUES', 0,
+ 'Combina ibuprofeno 200 mg (desinflama) y paracetamol 500 mg (dolor y fiebre). Composición referencial, verifica el empaque.',
+ 'Ya contiene ibuprofeno y paracetamol: no los tomes además por separado ni con otro antiinflamatorio. Tómalo después de comer. Evítalo con gastritis, úlcera, dengue o anticoagulantes.'),
+(206, 'Neurodioxaflex', 'Diclofenaco + Vitamina B1 + Vitamina B6 + Vitamina B12', 'Antiinflamatorio (AINE)', 'Cápsula (diclofenaco 50 mg + vitaminas B1, B6 y B12)', 50, 50, 150, 3,
+ 'Según receta, 1 cápsula cada 8 horas después de comer.', 'DESPUES', 1,
+ 'Antiinflamatorio (diclofenaco) con vitaminas B1, B6 y B12, para dolor de espalda, nervios y articulaciones. Composición referencial, verifica el empaque.',
+ 'Ya contiene diclofenaco: no lo combines con otro antiinflamatorio ni con Dolo-Neurobión. Tómalo con comida. Evítalo si tienes gastritis, úlcera o problemas de riñón.'),
+(207, 'Gaseovet MS', 'Magaldrato + Simeticona', 'Malestar estomacal', 'Tableta masticable (magaldrato 800 mg / simeticona 40 mg)', NULL, NULL, NULL, 3,
+ 'Según el empaque, 1 tableta masticada después de las comidas.', 'DESPUES', 0,
+ 'Antiácido (magaldrato) con simeticona para la acidez, la indigestión y los gases. Composición referencial, verifica el empaque.',
+ 'Sepáralo al menos 2 a 4 horas de antibióticos como ciprofloxacino o doxiciclina y de la levotiroxina. Si la acidez es frecuente consulta al médico.'),
+(208, 'Diovan HCT', 'Valsartán + Hidroclorotiazida', 'Antihipertensivo', 'Tableta (valsartán 160 mg / hidroclorotiazida 12.5 o 25 mg)', 160, 320, 320, 1,
+ 'Según receta, 1 tableta al día.', 'INDIFERENTE', 1,
+ 'Combina valsartán y un diurético (hidroclorotiazida) para controlar la presión arterial. Composición referencial, verifica el empaque.',
+ 'Ya contiene valsartán e hidroclorotiazida: no los tomes además por separado. No lo combines con losartán ni enalapril. Los antiinflamatorios le quitan efecto.');
+
+INSERT OR REPLACE INTO interacciones (id, principio_a, principio_b, nivel_riesgo, explicacion) VALUES
+(176, 'Ciprofloxacino', 'Magaldrato', 'PRECAUCION', 'Los antiácidos reducen la absorción del ciprofloxacino. Toma el antibiótico 2 horas antes o 6 horas después.'),
+(177, 'Levofloxacino', 'Magaldrato', 'PRECAUCION', 'Los antiácidos reducen la absorción del levofloxacino. Sepáralos al menos 2 horas.'),
+(178, 'Doxiciclina', 'Magaldrato', 'PRECAUCION', 'Los antiácidos reducen la absorción de la doxiciclina. Sepáralos al menos 3 horas.'),
+(179, 'Levotiroxina', 'Magaldrato', 'PRECAUCION', 'Los antiácidos reducen la absorción de la levotiroxina. Sepáralos al menos 4 horas.'),
+(180, 'Sulfato ferroso', 'Magaldrato', 'PRECAUCION', 'Los antiácidos reducen la absorción del hierro. Sepáralos al menos 2 horas.');

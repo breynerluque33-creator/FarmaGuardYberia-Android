@@ -4,6 +4,7 @@ import pe.farmaguard.yberia.modelo.MedicamentoYberia
 import pe.farmaguard.yberia.modelo.NivelRiesgoYberia
 import pe.farmaguard.yberia.modelo.RecordatorioYberia
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 data class AlertaYberia(val nivel: NivelRiesgoYberia, val titulo: String, val detalle: String)
 
@@ -27,3 +28,5 @@ data class ResultadoAnalisisYberia(
 data class TomaProgramadaYberia(val recordatorio: RecordatorioYberia, val cuando: LocalDateTime)
 
 data class ResultadoAutomaticoYberia(val creados: List<RecordatorioYberia>, val omitidos: List<String>)
+
+data class PlanComidasYberia(val primera: LocalDateTime, val horas: List<LocalTime>, val horasFijas: String?)

@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,7 +28,8 @@ data class PaletaYberia(
     val textoSecundario: Color,
     val acento: Color,
     val acentoSuave: Color,
-    val interruptorApagado: Color
+    val interruptorApagado: Color,
+    val altoContraste: Boolean = false
 ) {
     fun fondoNivel(nivel: NivelRiesgoYberia): Color = when (nivel) {
         NivelRiesgoYberia.SEGURO -> if (oscuro) Color(0xFF1F3A2C) else Color(0xFFEAF7EF)
@@ -45,6 +48,8 @@ data class PaletaYberia(
         NivelRiesgoYberia.PRECAUCION -> if (oscuro) Color(0xFFF7D98B) else Color(0xFF8A5A00)
         NivelRiesgoYberia.PELIGRO -> if (oscuro) Color(0xFFF8B4B4) else Color(0xFFA12C2C)
     }
+
+    val emergencia: Color get() = if (oscuro) Color(0xFFF07171) else Color(0xFFC62828)
 }
 
 object EstilosYberia {
@@ -84,6 +89,43 @@ object EstilosYberia {
         interruptorApagado = Color(0xFF5A5E66)
     )
 
+    val claroAltoContraste = PaletaYberia(
+        oscuro = false,
+        fondo = Color(0xFFFFFFFF),
+        superficie = Color(0xFFFFFFFF),
+        superficieSuave = Color(0xFFEDEDED),
+        lineaSuave = Color(0xFF4A4A4A),
+        textoPrincipal = Color(0xFF000000),
+        textoSecundario = Color(0xFF262626),
+        acento = Color(0xFF00524A),
+        acentoSuave = Color(0xFFD2ECE8),
+        interruptorApagado = Color(0xFF6B6B6B),
+        altoContraste = true
+    )
+
+    val oscuroAltoContraste = PaletaYberia(
+        oscuro = true,
+        fondo = Color(0xFF000000),
+        superficie = Color(0xFF111111),
+        superficieSuave = Color(0xFF262626),
+        lineaSuave = Color(0xFFC8C8C8),
+        textoPrincipal = Color(0xFFFFFFFF),
+        textoSecundario = Color(0xFFE6E6E6),
+        acento = Color(0xFF5EEAD4),
+        acentoSuave = Color(0xFF0B3B36),
+        interruptorApagado = Color(0xFF9A9A9A),
+        altoContraste = true
+    )
+
+    const val ESCALA_LETRA_GRANDE_YBERIA = 1.3f
+
+    fun paleta(oscuro: Boolean, accesible: Boolean): PaletaYberia = when {
+        accesible && oscuro -> oscuroAltoContraste
+        accesible -> claroAltoContraste
+        oscuro -> this.oscuro
+        else -> claro
+    }
+
     val h1 = TextStyle(fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 31.sp)
     val h2 = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp)
     val h3 = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp)
@@ -105,8 +147,10 @@ object EstilosYberia {
 val LocalPaletaYberia = staticCompositionLocalOf { EstilosYberia.claro }
 
 @Composable
-fun TemaYberia(oscuro: Boolean, contenido: @Composable () -> Unit) {
-    val paleta = if (oscuro) EstilosYberia.oscuro else EstilosYberia.claro
+fun TemaYberia(oscuro: Boolean, accesible: Boolean = false, contenido: @Composable () -> Unit) {
+    val paleta = EstilosYberia.paleta(oscuro, accesible)
+    val densidad = LocalDensity.current
+    val escala = if (accesible) EstilosYberia.ESCALA_LETRA_GRANDE_YBERIA else 1f
     val esquema = if (oscuro) {
         darkColorScheme(
             primary = paleta.acento,
@@ -134,7 +178,11 @@ fun TemaYberia(oscuro: Boolean, contenido: @Composable () -> Unit) {
     }
     val seleccion = TextSelectionColors(handleColor = paleta.acento, backgroundColor = paleta.acento.copy(alpha = 0.3f))
     MaterialTheme(colorScheme = esquema) {
-        CompositionLocalProvider(LocalPaletaYberia provides paleta, LocalTextSelectionColors provides seleccion) {
+        CompositionLocalProvider(
+            LocalPaletaYberia provides paleta,
+            LocalTextSelectionColors provides seleccion,
+            LocalDensity provides Density(densidad.density, densidad.fontScale * escala)
+        ) {
             contenido()
         }
     }

@@ -30,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,7 +41,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -50,6 +54,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pe.farmaguard.yberia.modelo.MedicamentoYberia
 import pe.farmaguard.yberia.modelo.NivelRiesgoYberia
+import pe.farmaguard.yberia.servicio.MedicamentoYberiaService
+import pe.farmaguard.yberia.util.SinonimosYberia
 import pe.farmaguard.yberia.util.TextoYberia
 
 @Composable
@@ -385,17 +391,16 @@ fun CampoBusquedaYberia(
     val paleta = LocalPaletaYberia.current
     val consulta = TextoYberia.normalizar(texto)
     val sugerencias = remember(consulta, catalogo) {
-        if (consulta.isEmpty()) {
+        val terminos = SinonimosYberia.terminosDeBusqueda(consulta)
+        if (terminos.isEmpty()) {
             emptyList()
         } else {
             catalogo
                 .filter {
-                    it.nombreNormalizado.contains(consulta) ||
-                        it.principioNormalizado.contains(consulta)
+                    SinonimosYberia.coincide(it.nombre, terminos) || SinonimosYberia.coincide(it.principioActivo, terminos)
                 }
                 .sortedWith(
-                    compareBy<MedicamentoYberia> { !it.nombreNormalizado.startsWith(consulta) }
-                        .thenBy { it.nombre }
+                    compareBy<MedicamentoYberia> { MedicamentoYberiaService.prioridad(it, terminos) }.thenBy { it.nombre }
                 )
                 .take(6)
         }
@@ -454,7 +459,7 @@ fun FilaMedicamentoYberia(m: MedicamentoYberia, seleccionado: Boolean, alPulsar:
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FichaMedicamentoYberia(m: MedicamentoYberia, grande: Boolean) {
+fun FichaMedicamentoYberia(m: MedicamentoYberia, grande: Boolean, pie: (@Composable () -> Unit)? = null) {
     val paleta = LocalPaletaYberia.current
     TarjetaYberia(relleno = if (grande) 22.dp else 18.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -484,9 +489,24 @@ fun FichaMedicamentoYberia(m: MedicamentoYberia, grande: Boolean) {
                 BloqueFichaYberia("¿Para qué sirve?", m.descripcion)
                 BloqueFichaYberia("Cómo se toma", m.dosisSugerida)
                 BloqueFichaYberia("Consejos", m.consejos)
+                if (grande) {
+                    BloqueFichaYberia("También se conoce como", nombresAlternativos(m, SinonimosYberia::otrosNombres))
+                    BloqueFichaYberia("Otras marcas con el mismo componente", nombresAlternativos(m, SinonimosYberia::marcas))
+                }
+                if (pie != null) {
+                    Spacer(Modifier.height(14.dp))
+                    pie()
+                }
             }
         }
     }
+}
+
+private fun nombresAlternativos(m: MedicamentoYberia, fuente: (String) -> List<String>): String {
+    val compuesto = m.principios.size > 1
+    return m.principios
+        .filter { fuente(it).isNotEmpty() }
+        .joinToString(if (compuesto) "\n" else "") { (if (compuesto) "$it: " else "") + fuente(it).joinToString(", ") }
 }
 
 @Composable
@@ -496,6 +516,20 @@ private fun BloqueFichaYberia(titulo: String, contenido: String?) {
     TextoYberia(titulo, EstilosYberia.h4)
     Spacer(Modifier.height(3.dp))
     TextoYberia(contenido, EstilosYberia.normal)
+}
+
+@Composable
+fun BarrasDialogoYberia() {
+    val vista = LocalView.current
+    val oscuro = LocalPaletaYberia.current.oscuro
+    SideEffect {
+        (vista.parent as? DialogWindowProvider)?.window?.let { ventana ->
+            WindowCompat.getInsetsController(ventana, ventana.decorView).apply {
+                isAppearanceLightStatusBars = !oscuro
+                isAppearanceLightNavigationBars = !oscuro
+            }
+        }
+    }
 }
 
 @Composable

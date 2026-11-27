@@ -6,6 +6,8 @@ import pe.farmaguard.yberia.modelo.MedicamentoYberia
 import pe.farmaguard.yberia.modelo.MomentoComidaYberia
 import pe.farmaguard.yberia.modelo.NivelRiesgoYberia
 import pe.farmaguard.yberia.modelo.RecordatorioYberia
+import pe.farmaguard.yberia.modelo.TomaRegistradaYberia
+import java.time.LocalDateTime
 import java.io.File
 import java.sql.DriverManager
 import java.sql.ResultSet
@@ -22,6 +24,8 @@ class RepositorioPruebaYberia : RepositorioYberia {
 
     private val recordatoriosYberia = mutableListOf<RecordatorioYberia>()
     private var siguienteIdYberia = 1L
+    private val tomasYberia = mutableListOf<TomaRegistradaYberia>()
+    private val botiquinYberia = LinkedHashSet<Long>()
 
     override fun medicamentosPorNombre(): List<MedicamentoYberia> = medicamentos("nombre")
 
@@ -72,6 +76,31 @@ class RepositorioPruebaYberia : RepositorioYberia {
 
     override fun eliminarRecordatorio(id: Long) {
         recordatoriosYberia.removeAll { it.id == id }
+        tomasYberia.removeAll { it.recordatorioId == id }
+    }
+
+    override fun guardarToma(tomaYberia: TomaRegistradaYberia) {
+        tomasYberia.removeAll { it.recordatorioId == tomaYberia.recordatorioId && it.programada == tomaYberia.programada }
+        tomasYberia += tomaYberia
+    }
+
+    override fun tomasDesde(desde: LocalDateTime): List<TomaRegistradaYberia> =
+        tomasYberia.filter { !it.programada.isBefore(desde) }.sortedBy { it.programada }
+
+    override fun botiquin(): List<Long> = botiquinYberia.toList()
+
+    override fun agregarAlBotiquin(medicamentoId: Long) {
+        botiquinYberia += medicamentoId
+    }
+
+    override fun quitarDelBotiquin(medicamentoId: Long) {
+        botiquinYberia -= medicamentoId
+    }
+
+    override fun borrarDatosPersonales() {
+        recordatoriosYberia.clear()
+        tomasYberia.clear()
+        botiquinYberia.clear()
     }
 
     private fun <T> consultar(sql: String, leer: (ResultSet) -> T): List<T> =

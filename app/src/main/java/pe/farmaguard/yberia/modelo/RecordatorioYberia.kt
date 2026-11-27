@@ -10,9 +10,12 @@ data class RecordatorioYberia(
     val fechaInicio: String,
     val notas: String?,
     val intervaloDias: Int = 1,
-    val activo: Boolean = true
+    val activo: Boolean = true,
+    val horasFijas: String? = null
 ) {
     val semanal: Boolean get() = intervaloDias == 7
+
+    val conComidas: Boolean get() = !horasFijas.isNullOrBlank()
 
     fun actualizadoDesde(datos: RecordatorioYberia): RecordatorioYberia =
         datos.copy(id = id, activo = activo)

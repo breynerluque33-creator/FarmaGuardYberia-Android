@@ -24,7 +24,7 @@ Asistente de compras seguras en farmacia. Versión para celulares y tablets Andr
 
 **[⬇ Descargar FarmaGuard-Yberia-1.1.0.apk](https://github.com/breynerluque33-creator/FarmaGuardYberia-Android/raw/main/descargas/FarmaGuard-Yberia-1.1.0.apk)** (1.5 MB)
 
-También está en la sección **Releases** de [FarmaGuardYberia](https://github.com/breynerluque33-creator/FarmaGuardYberia/releases).
+También está en la sección **[Releases](https://github.com/breynerluque33-creator/FarmaGuardYberia-Android/releases)** de este repositorio.
 
 ## Cómo instalar
 
